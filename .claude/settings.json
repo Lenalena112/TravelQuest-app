@@ -1,0 +1,30 @@
+{
+  "permissions": {
+    "allow": ["Bash(mvn test:*)", "Bash(ng test:*)", "Bash(git diff:*)"],
+    "deny": ["Read(./**/.env)"]
+  },
+  "hooks": {
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"$CLAUDE_PROJECT_DIR/.claude/hooks/notify.ps1\""
+          }
+        ]
+      }
+    ],
+
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR/frontend\" && npx prettier --write src --log-level silent || true"
+          }
+        ]
+      }
+    ]
+  }
+}
