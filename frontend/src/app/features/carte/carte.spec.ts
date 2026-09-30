@@ -56,4 +56,28 @@ describe('Carte', () => {
     const secondContent = markers[1].getPopup()?.getContent() as HTMLElement;
     expect(secondContent.textContent).toContain('2. Louvre');
   });
+
+  it('draws a polyline connecting the steps in order', () => {
+    component.steps = [
+      { id: 's1', name: 'A', note: null, lat: 48.85, lng: 2.35 },
+      { id: 's2', name: 'B', note: null, lat: 45.75, lng: 4.85 },
+    ];
+    component.ngOnChanges({ steps: {} as never });
+
+    const polyline = (component as unknown as { polyline?: L.Polyline }).polyline;
+    expect(polyline).toBeTruthy();
+
+    const latlngs = polyline!.getLatLngs() as L.LatLng[];
+    expect(latlngs.length).toBe(2);
+    expect(latlngs[0].lat).toBeCloseTo(48.85);
+    expect(latlngs[1].lat).toBeCloseTo(45.75);
+  });
+
+  it('does not draw a polyline with a single step', () => {
+    component.steps = [{ id: 's1', name: 'A', note: null, lat: 48.85, lng: 2.35 }];
+    component.ngOnChanges({ steps: {} as never });
+
+    const polyline = (component as unknown as { polyline?: L.Polyline }).polyline;
+    expect(polyline).toBeFalsy();
+  });
 });

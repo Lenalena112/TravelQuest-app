@@ -39,6 +39,7 @@ export class Carte implements AfterViewInit, OnChanges, OnDestroy {
 
   private map?: L.Map;
   private markers: L.Marker[] = [];
+  private polyline?: L.Polyline;
 
   ngAfterViewInit(): void {
     this.map = L.map(this.mapContainer.nativeElement).setView(EUROPE_CENTER, INITIAL_ZOOM);
@@ -70,6 +71,31 @@ export class Carte implements AfterViewInit, OnChanges, OnDestroy {
       marker.bindPopup(this.buildPopupContent(step, index + 1));
       return marker;
     });
+
+    this.polyline?.remove();
+    this.polyline = undefined;
+
+    if (this.steps.length === 0) {
+      return;
+    }
+
+    const points: L.LatLngTuple[] = this.steps.map((step) => [step.lat, step.lng]);
+
+    if (points.length > 1) {
+      this.polyline = L.polyline(points, {
+        color: this.getThemeColor('--color-primary'),
+        weight: 3,
+        opacity: 0.85,
+      }).addTo(this.map!);
+
+      this.map!.fitBounds(L.latLngBounds(points), { padding: [40, 40] });
+    } else {
+      this.map!.setView(points[0], 13);
+    }
+  }
+
+  private getThemeColor(variableName: string): string {
+    return getComputedStyle(document.documentElement).getPropertyValue(variableName).trim();
   }
 
   private buildPopupContent(step: Step, number: number): HTMLElement {
