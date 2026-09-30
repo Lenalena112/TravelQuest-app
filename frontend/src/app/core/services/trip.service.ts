@@ -24,4 +24,8 @@ export class TripService {
   addStep(tripId: string, request: StepRequest): Observable<Step> {
     return this.http.post<Step>(`${API_URL}/${tripId}/steps`, request);
   }
+
+  deleteStep(tripId: string, stepId: string): Observable<void> {
+    return this.http.delete<void>(`${API_URL}/${tripId}/steps/${stepId}`);
+  }
 }

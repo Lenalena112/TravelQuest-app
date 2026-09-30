@@ -34,6 +34,7 @@ L.Icon.Default.mergeOptions({
 export class Carte implements AfterViewInit, OnChanges, OnDestroy {
   @Input() steps: Step[] = [];
   @Output() mapClick = new EventEmitter<L.LatLng>();
+  @Output() deleteStep = new EventEmitter<string>();
 
   @ViewChild('mapContainer') private mapContainer!: ElementRef<HTMLDivElement>;
 
@@ -110,6 +111,17 @@ export class Carte implements AfterViewInit, OnChanges, OnDestroy {
       note.textContent = step.note;
       container.appendChild(note);
     }
+
+    const deleteButton = document.createElement('button');
+    deleteButton.type = 'button';
+    deleteButton.className = 'carte-popup__delete';
+    deleteButton.textContent = 'Supprimer';
+    deleteButton.addEventListener('click', (event) => {
+      // Empêche le clic de se propager à la carte (qui ouvrirait sinon le formulaire de nouvelle étape).
+      event.stopPropagation();
+      this.deleteStep.emit(step.id);
+    });
+    container.appendChild(deleteButton);
 
     return container;
   }

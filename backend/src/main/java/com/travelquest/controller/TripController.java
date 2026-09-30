@@ -54,4 +54,10 @@ public class TripController {
         StepResponse response = tripService.addStep(tripId, request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
+
+    @DeleteMapping("/{tripId}/steps/{stepId}")
+    public ResponseEntity<Void> deleteStep(@PathVariable String tripId, @PathVariable String stepId) {
+        tripService.deleteStep(tripId, stepId);
+        return ResponseEntity.noContent().build();
+    }
 }

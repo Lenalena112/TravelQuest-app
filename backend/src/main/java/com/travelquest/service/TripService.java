@@ -5,6 +5,7 @@ import com.travelquest.dto.StepResponse;
 import com.travelquest.dto.TripRequest;
 import com.travelquest.dto.TripResponse;
 import com.travelquest.exception.InvalidTripDatesException;
+import com.travelquest.exception.StepNotFoundException;
 import com.travelquest.exception.TripNotFoundException;
 import com.travelquest.mapper.TripMapper;
 import com.travelquest.model.Step;
@@ -64,5 +65,20 @@ public class TripService {
         tripRepository.save(new Trip(trip.id(), trip.name(), trip.startDate(), trip.endDate(), updatedSteps));
 
         return tripMapper.toResponse(newStep);
+    }
+
+    public void deleteStep(String tripId, String stepId) {
+        Trip trip = tripRepository.findById(tripId)
+                .orElseThrow(() -> new TripNotFoundException(tripId));
+
+        List<Step> updatedSteps = trip.steps().stream()
+                .filter(step -> !step.id().equals(stepId))
+                .toList();
+
+        if (updatedSteps.size() == trip.steps().size()) {
+            throw new StepNotFoundException(stepId);
+        }
+
+        tripRepository.save(new Trip(trip.id(), trip.name(), trip.startDate(), trip.endDate(), updatedSteps));
     }
 }

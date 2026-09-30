@@ -171,4 +171,29 @@ export class Voyages implements OnInit {
       },
     });
   }
+
+  deleteStep(stepId: string): void {
+    const tripId = this.selectedTripId();
+    if (!tripId) {
+      return;
+    }
+
+    const confirmed = window.confirm('Supprimer cette étape ?');
+    if (!confirmed) {
+      return;
+    }
+
+    this.tripService.deleteStep(tripId, stepId).subscribe({
+      next: () => {
+        this.trips.update((trips) =>
+          trips.map((trip) =>
+            trip.id === tripId ? { ...trip, steps: trip.steps.filter((step) => step.id !== stepId) } : trip,
+          ),
+        );
+      },
+      error: () => {
+        window.alert('Impossible de supprimer cette étape. Réessayez plus tard.');
+      },
+    });
+  }
 }

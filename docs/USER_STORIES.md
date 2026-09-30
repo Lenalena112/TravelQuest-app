@@ -108,6 +108,6 @@ Critères d'acceptation :
 | US-05 | ✅ fait |
 | US-06 | ✅ fait |
 | US-07 | ✅ fait |
-| US-08 | ⏳ à faire |
+| US-08 | ✅ fait |
 | US-09 | ⏳ à faire |
 | US-10 | ⏳ à faire |

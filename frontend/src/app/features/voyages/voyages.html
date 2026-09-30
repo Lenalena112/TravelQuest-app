@@ -58,10 +58,40 @@
       }
     </ul>
   }
+
+  @if (selectedTrip(); as trip) {
+    <div class="voyages__steps">
+      <h3 class="voyages__steps-title">Étapes de {{ trip.name }}</h3>
+
+      @if (trip.steps.length === 0) {
+        <p class="voyages__empty">Clique sur la carte pour ajouter une étape.</p>
+      } @else {
+        <ul class="voyages__list">
+          @for (step of trip.steps; track step.id; let i = $index) {
+            <li class="voyages__item-row">
+              <span class="voyages__step-name">{{ i + 1 }}. {{ step.name }}</span>
+              <button
+                type="button"
+                class="voyages__delete"
+                aria-label="Supprimer l'étape {{ step.name }}"
+                (click)="deleteStep(step.id)"
+              >
+                Supprimer
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  }
 </aside>
 
 <div class="voyages__map-area">
-  <app-carte [steps]="selectedTripSteps()" (mapClick)="onMapClick($event)"></app-carte>
+  <app-carte
+    [steps]="selectedTripSteps()"
+    (mapClick)="onMapClick($event)"
+    (deleteStep)="deleteStep($event)"
+  ></app-carte>
 
   @if (!loadError() && trips().length > 0 && !selectedTripId()) {
     <div class="voyages__overlay">

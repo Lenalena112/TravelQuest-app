@@ -80,4 +80,27 @@ describe('Carte', () => {
     const polyline = (component as unknown as { polyline?: L.Polyline }).polyline;
     expect(polyline).toBeFalsy();
   });
+
+  it('emits deleteStep when the popup delete button is clicked, without triggering mapClick', () => {
+    component.steps = [{ id: 's1', name: 'Tour Eiffel', note: null, lat: 48.8584, lng: 2.2945 }];
+    component.ngOnChanges({ steps: {} as never });
+
+    const markers = (component as unknown as { markers: L.Marker[] }).markers;
+    markers[0].openPopup(); // attache réellement le contenu de la popup au DOM de la carte, pour tester la propagation de l'événement
+
+    const popupContent = markers[0].getPopup()?.getContent() as HTMLElement;
+    const deleteButton = popupContent.querySelector('.carte-popup__delete') as HTMLButtonElement;
+    expect(deleteButton).toBeTruthy();
+
+    let deletedId: string | undefined;
+    component.deleteStep.subscribe((id) => (deletedId = id));
+
+    let mapClickFired = false;
+    component.mapClick.subscribe(() => (mapClickFired = true));
+
+    deleteButton.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+
+    expect(deletedId).toBe('s1');
+    expect(mapClickFired).toBeFalse();
+  });
 });
