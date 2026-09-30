@@ -110,4 +110,4 @@ Critères d'acceptation :
 | US-07 | ✅ fait |
 | US-08 | ✅ fait |
 | US-09 | ✅ fait |
-| US-10 | ⏳ à faire |
+| US-10 | ✅ fait |

@@ -1,0 +1,14 @@
+:host {
+  display: block;
+}
+
+.server-banner {
+  position: sticky;
+  top: 0;
+  z-index: 2000;
+  padding: var(--space-sm) var(--space-lg);
+  background: var(--color-danger);
+  color: var(--color-header-text);
+  font-weight: var(--font-weight-medium);
+  text-align: center;
+}
