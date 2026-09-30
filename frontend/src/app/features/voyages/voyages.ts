@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import type { LatLng } from 'leaflet';
 import { Carte } from '../carte/carte';
 import { TripService } from '../../core/services/trip.service';
-import { StepRequest, Trip, TripRequest } from '../../core/models/trip.model';
+import { Step, StepRequest, Trip, TripRequest } from '../../core/models/trip.model';
 
 @Component({
   selector: 'app-voyages',
@@ -19,6 +19,7 @@ export class Voyages implements OnInit {
   protected readonly showForm = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly loadError = signal<string | null>(null);
+  protected readonly editingTripId = signal<string | null>(null);
 
   protected readonly selectedTrip = computed(
     () => this.trips().find((trip) => trip.id === this.selectedTripId()) ?? null,
@@ -27,7 +28,8 @@ export class Voyages implements OnInit {
 
   protected readonly showStepForm = signal(false);
   protected readonly stepErrorMessage = signal<string | null>(null);
-  private pendingStepLocation: LatLng | null = null;
+  protected readonly editingStepId = signal<string | null>(null);
+  private pendingStepLocation: { lat: number; lng: number } | null = null;
 
   protected readonly form = {
     name: '',
@@ -73,12 +75,26 @@ export class Voyages implements OnInit {
   }
 
   openForm(): void {
+    this.editingTripId.set(null);
+    this.resetForm();
     this.showForm.set(true);
     this.errorMessage.set(null);
   }
 
+  editTrip(trip: Trip, event: Event): void {
+    event.stopPropagation();
+
+    this.editingTripId.set(trip.id);
+    this.form.name = trip.name;
+    this.form.startDate = trip.startDate;
+    this.form.endDate = trip.endDate;
+    this.errorMessage.set(null);
+    this.showForm.set(true);
+  }
+
   cancelForm(): void {
     this.showForm.set(false);
+    this.editingTripId.set(null);
     this.resetForm();
   }
 
@@ -104,6 +120,20 @@ export class Voyages implements OnInit {
       endDate: this.form.endDate,
     };
 
+    const tripId = this.editingTripId();
+    if (tripId) {
+      this.tripService.updateTrip(tripId, request).subscribe({
+        next: (trip) => {
+          this.trips.update((trips) => trips.map((t) => (t.id === tripId ? trip : t)));
+          this.cancelForm();
+        },
+        error: (err) => {
+          this.errorMessage.set(err?.error?.message ?? 'Une erreur est survenue.');
+        },
+      });
+      return;
+    }
+
     this.tripService.createTrip(request).subscribe({
       next: (trip) => {
         this.trips.update((trips) => [...trips, trip]);
@@ -126,13 +156,26 @@ export class Voyages implements OnInit {
       return;
     }
 
+    this.editingStepId.set(null);
     this.pendingStepLocation = latlng;
+    this.stepErrorMessage.set(null);
+    this.stepForm.name = '';
+    this.stepForm.note = '';
+    this.showStepForm.set(true);
+  }
+
+  editStep(step: Step): void {
+    this.editingStepId.set(step.id);
+    this.pendingStepLocation = { lat: step.lat, lng: step.lng };
+    this.stepForm.name = step.name;
+    this.stepForm.note = step.note ?? '';
     this.stepErrorMessage.set(null);
     this.showStepForm.set(true);
   }
 
   cancelStepForm(): void {
     this.showStepForm.set(false);
+    this.editingStepId.set(null);
     this.pendingStepLocation = null;
     this.stepErrorMessage.set(null);
     this.stepForm.name = '';
@@ -158,6 +201,26 @@ export class Voyages implements OnInit {
       lat: this.pendingStepLocation.lat,
       lng: this.pendingStepLocation.lng,
     };
+
+    const stepId = this.editingStepId();
+    if (stepId) {
+      this.tripService.updateStep(tripId, stepId, request).subscribe({
+        next: (step) => {
+          this.trips.update((trips) =>
+            trips.map((trip) =>
+              trip.id === tripId
+                ? { ...trip, steps: trip.steps.map((s) => (s.id === stepId ? step : s)) }
+                : trip,
+            ),
+          );
+          this.cancelStepForm();
+        },
+        error: (err) => {
+          this.stepErrorMessage.set(err?.error?.message ?? 'Une erreur est survenue.');
+        },
+      });
+      return;
+    }
 
     this.tripService.addStep(tripId, request).subscribe({
       next: (step) => {

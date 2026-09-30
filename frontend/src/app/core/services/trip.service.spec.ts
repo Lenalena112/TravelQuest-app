@@ -48,6 +48,19 @@ describe('TripService', () => {
     req.flush([trip]);
   });
 
+  it('updateTrip envoie un PUT vers /api/trips/:id et renvoie le voyage mis à jour', () => {
+    const request: TripRequest = { name: 'Japon (v2)', startDate: '2026-05-01', endDate: '2026-05-10' };
+
+    service.updateTrip('t1', request).subscribe((result) => {
+      expect(result).toEqual(trip);
+    });
+
+    const req = httpMock.expectOne('/api/trips/t1');
+    expect(req.request.method).toBe('PUT');
+    expect(req.request.body).toEqual(request);
+    req.flush(trip);
+  });
+
   it('deleteTrip envoie un DELETE vers /api/trips/:id', () => {
     service.deleteTrip('t1').subscribe();
 
@@ -65,6 +78,19 @@ describe('TripService', () => {
 
     const req = httpMock.expectOne('/api/trips/t1/steps');
     expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual(request);
+    req.flush(step);
+  });
+
+  it('updateStep envoie un PUT vers /api/trips/:tripId/steps/:stepId et renvoie l\'étape mise à jour', () => {
+    const request: StepRequest = { name: 'Tokyo (v2)', lat: 35.6762, lng: 139.6503 };
+
+    service.updateStep('t1', 's1', request).subscribe((result) => {
+      expect(result).toEqual(step);
+    });
+
+    const req = httpMock.expectOne('/api/trips/t1/steps/s1');
+    expect(req.request.method).toBe('PUT');
     expect(req.request.body).toEqual(request);
     req.flush(step);
   });

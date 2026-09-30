@@ -95,6 +95,10 @@ Critères d'acceptation :
 - **Front** : un test du `TripService` Angular
 - `mvn test` et `ng test` passent
 
+
+### US-11 · Modifier un voyage ou une étape
+- **Back** : `PUT /api/trips/{id}` et `PUT /api/trips/{tripId}/steps/{stepId}`
+- **Front** : un bouton « Modifier » réutilise le formulaire de création
 ---
 
 ## Suivi d'avancement
@@ -111,3 +115,4 @@ Critères d'acceptation :
 | US-08 | ✅ fait |
 | US-09 | ✅ fait |
 | US-10 | ✅ fait |
+| US-11 | ✅ fait |

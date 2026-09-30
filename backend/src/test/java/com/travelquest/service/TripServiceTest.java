@@ -63,6 +63,38 @@ class TripServiceTest {
     }
 
     @Test
+    void updateTrip_devraitMettreAJourLeVoyageQuandLesDatesSontValides() {
+        Trip existingTrip = new Trip("1", "Japon", LocalDate.of(2026, 4, 1), LocalDate.of(2026, 4, 15), List.of());
+        TripRequest request = new TripRequest("Japon (v2)", LocalDate.of(2026, 5, 1), LocalDate.of(2026, 5, 10));
+        when(tripRepository.findById("1")).thenReturn(Optional.of(existingTrip));
+        when(tripRepository.save(any(Trip.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        TripResponse response = tripService.updateTrip("1", request);
+
+        assertThat(response.name()).isEqualTo("Japon (v2)");
+        assertThat(response.startDate()).isEqualTo(LocalDate.of(2026, 5, 1));
+    }
+
+    @Test
+    void updateTrip_devraitRejeterUneDateDeFinAvantLaDateDeDebut() {
+        TripRequest request = new TripRequest("Japon", LocalDate.of(2026, 4, 15), LocalDate.of(2026, 4, 1));
+
+        assertThatThrownBy(() -> tripService.updateTrip("1", request))
+                .isInstanceOf(InvalidTripDatesException.class);
+
+        verify(tripRepository, never()).save(any());
+    }
+
+    @Test
+    void updateTrip_devraitLeverUneExceptionQuandLeVoyageEstIntrouvable() {
+        TripRequest request = new TripRequest("Japon", LocalDate.of(2026, 4, 1), LocalDate.of(2026, 4, 15));
+        when(tripRepository.findById("inconnu")).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> tripService.updateTrip("inconnu", request))
+                .isInstanceOf(TripNotFoundException.class);
+    }
+
+    @Test
     void getTripById_devraitRenvoyerLeVoyageQuandIlExiste() {
         Trip trip = new Trip("1", "Japon", LocalDate.of(2026, 4, 1), LocalDate.of(2026, 4, 15), List.of());
         when(tripRepository.findById("1")).thenReturn(Optional.of(trip));
@@ -119,6 +151,42 @@ class TripServiceTest {
         StepRequest request = new StepRequest("Tokyo", null, 35.6762, 139.6503);
 
         assertThatThrownBy(() -> tripService.addStep("inconnu", request))
+                .isInstanceOf(TripNotFoundException.class);
+    }
+
+    @Test
+    void updateStep_devraitMettreAJourLEtapeExistante() {
+        Step step = new Step("s1", "Tokyo", null, 35.6762, 139.6503);
+        Trip trip = new Trip("1", "Japon", LocalDate.of(2026, 4, 1), LocalDate.of(2026, 4, 15), List.of(step));
+        when(tripRepository.findById("1")).thenReturn(Optional.of(trip));
+        when(tripRepository.save(any(Trip.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        StepRequest request = new StepRequest("Tokyo (v2)", "Quartier d'Asakusa", 35.6762, 139.6503);
+        StepResponse response = tripService.updateStep("1", "s1", request);
+
+        assertThat(response.id()).isEqualTo("s1");
+        assertThat(response.name()).isEqualTo("Tokyo (v2)");
+        assertThat(response.note()).isEqualTo("Quartier d'Asakusa");
+    }
+
+    @Test
+    void updateStep_devraitLeverUneExceptionQuandLEtapeEstIntrouvable() {
+        Trip trip = new Trip("1", "Japon", LocalDate.of(2026, 4, 1), LocalDate.of(2026, 4, 15), List.of());
+        when(tripRepository.findById("1")).thenReturn(Optional.of(trip));
+
+        StepRequest request = new StepRequest("Tokyo", null, 35.6762, 139.6503);
+
+        assertThatThrownBy(() -> tripService.updateStep("1", "inconnue", request))
+                .isInstanceOf(StepNotFoundException.class);
+    }
+
+    @Test
+    void updateStep_devraitLeverUneExceptionQuandLeVoyageEstIntrouvable() {
+        when(tripRepository.findById("inconnu")).thenReturn(Optional.empty());
+
+        StepRequest request = new StepRequest("Tokyo", null, 35.6762, 139.6503);
+
+        assertThatThrownBy(() -> tripService.updateStep("inconnu", "s1", request))
                 .isInstanceOf(TripNotFoundException.class);
     }
 

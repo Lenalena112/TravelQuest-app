@@ -8,6 +8,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -66,6 +67,31 @@ class TripControllerTest {
     }
 
     @Test
+    void updateTrip_devraitRenvoyer200AvecLeVoyageMisAJour() throws Exception {
+        TripRequest request = new TripRequest("Japon (v2)", LocalDate.of(2026, 5, 1), LocalDate.of(2026, 5, 10));
+        TripResponse response = new TripResponse("1", "Japon (v2)", request.startDate(), request.endDate(), List.of());
+        when(tripService.updateTrip(eq("1"), any(TripRequest.class))).thenReturn(response);
+
+        mockMvc.perform(put("/api/trips/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Japon (v2)"));
+    }
+
+    @Test
+    void updateTrip_devraitRenvoyer404QuandLeVoyageEstIntrouvable() throws Exception {
+        TripRequest request = new TripRequest("Japon", LocalDate.of(2026, 4, 1), LocalDate.of(2026, 4, 15));
+        when(tripService.updateTrip(eq("inconnu"), any(TripRequest.class))).thenThrow(new TripNotFoundException("inconnu"));
+
+        mockMvc.perform(put("/api/trips/inconnu")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").exists());
+    }
+
+    @Test
     void getAllTrips_devraitRenvoyerLaListeDesVoyages() throws Exception {
         TripResponse trip = new TripResponse("1", "Japon", LocalDate.of(2026, 4, 1), LocalDate.of(2026, 4, 15), List.of());
         when(tripService.getAllTrips()).thenReturn(List.of(trip));
@@ -115,6 +141,19 @@ class TripControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value("s1"))
                 .andExpect(jsonPath("$.name").value("Tokyo"));
+    }
+
+    @Test
+    void updateStep_devraitRenvoyer200AvecLEtapeMiseAJour() throws Exception {
+        StepRequest request = new StepRequest("Tokyo (v2)", "Quartier d'Asakusa", 35.6762, 139.6503);
+        StepResponse response = new StepResponse("s1", "Tokyo (v2)", "Quartier d'Asakusa", 35.6762, 139.6503);
+        when(tripService.updateStep(eq("1"), eq("s1"), any(StepRequest.class))).thenReturn(response);
+
+        mockMvc.perform(put("/api/trips/1/steps/s1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Tokyo (v2)"));
     }
 
     @Test

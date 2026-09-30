@@ -35,6 +35,19 @@ public class TripService {
         return tripMapper.toResponse(savedTrip);
     }
 
+    public TripResponse updateTrip(String id, TripRequest request) {
+        if (request.endDate().isBefore(request.startDate())) {
+            throw new InvalidTripDatesException("La date de fin ne peut pas être avant la date de début.");
+        }
+
+        Trip trip = tripRepository.findById(id)
+                .orElseThrow(() -> new TripNotFoundException(id));
+
+        Trip updatedTrip = tripRepository.save(
+                new Trip(trip.id(), request.name(), request.startDate(), request.endDate(), trip.steps()));
+        return tripMapper.toResponse(updatedTrip);
+    }
+
     public List<TripResponse> getAllTrips() {
         return tripRepository.findAll().stream()
                 .map(tripMapper::toResponse)
@@ -65,6 +78,25 @@ public class TripService {
         tripRepository.save(new Trip(trip.id(), trip.name(), trip.startDate(), trip.endDate(), updatedSteps));
 
         return tripMapper.toResponse(newStep);
+    }
+
+    public StepResponse updateStep(String tripId, String stepId, StepRequest request) {
+        Trip trip = tripRepository.findById(tripId)
+                .orElseThrow(() -> new TripNotFoundException(tripId));
+
+        boolean stepExists = trip.steps().stream().anyMatch(step -> step.id().equals(stepId));
+        if (!stepExists) {
+            throw new StepNotFoundException(stepId);
+        }
+
+        Step updatedStep = new Step(stepId, request.name(), request.note(), request.lat(), request.lng());
+        List<Step> updatedSteps = trip.steps().stream()
+                .map(step -> step.id().equals(stepId) ? updatedStep : step)
+                .toList();
+
+        tripRepository.save(new Trip(trip.id(), trip.name(), trip.startDate(), trip.endDate(), updatedSteps));
+
+        return tripMapper.toResponse(updatedStep);
     }
 
     public void deleteStep(String tripId, String stepId) {

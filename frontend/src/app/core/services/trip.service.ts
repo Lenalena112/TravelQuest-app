@@ -17,12 +17,20 @@ export class TripService {
     return this.http.get<Trip[]>(API_URL);
   }
 
+  updateTrip(id: string, request: TripRequest): Observable<Trip> {
+    return this.http.put<Trip>(`${API_URL}/${id}`, request);
+  }
+
   deleteTrip(id: string): Observable<void> {
     return this.http.delete<void>(`${API_URL}/${id}`);
   }
 
   addStep(tripId: string, request: StepRequest): Observable<Step> {
     return this.http.post<Step>(`${API_URL}/${tripId}/steps`, request);
+  }
+
+  updateStep(tripId: string, stepId: string, request: StepRequest): Observable<Step> {
+    return this.http.put<Step>(`${API_URL}/${tripId}/steps/${stepId}`, request);
   }
 
   deleteStep(tripId: string, stepId: string): Observable<void> {
