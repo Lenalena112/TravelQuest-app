@@ -1,18 +1,18 @@
 /* Design tokens TravelQuest — voir CLAUDE.md, section "Charte graphique" */
 :root {
   /* Couleurs */
-  --color-bg: #FAF6F0;
-  --color-surface: #FFFFFF;
-  --color-header-bg: #3B2A20;
-  --color-header-text: #FAF6F0;
-  --color-text: #3B2A20;
-  --color-text-muted: #7A6A5D;
-  --color-primary: #C1502D;
-  --color-primary-hover: #A6421F;
-  --color-secondary: #D9A441;
-  --color-accent: #6B7F58;
-  --color-danger: #B23A2E;
-  --color-border: #E4D9C9;
+  --color-bg: #faf6f0;
+  --color-surface: #ffffff;
+  --color-header-bg: #3b2a20;
+  --color-header-text: #faf6f0;
+  --color-text: #3b2a20;
+  --color-text-muted: #7a6a5d;
+  --color-primary: #c1502d;
+  --color-primary-hover: #a6421f;
+  --color-secondary: #d9a441;
+  --color-accent: #6b7f58;
+  --color-danger: #b23a2e;
+  --color-border: #e4d9c9;
 
   /* Typographie */
   --font-family: 'Inter', system-ui, -apple-system, sans-serif;
@@ -41,7 +41,8 @@
   box-sizing: border-box;
 }
 
-html, body {
+html,
+body {
   height: 100%;
   margin: 0;
 }

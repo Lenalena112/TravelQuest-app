@@ -33,7 +33,9 @@
 
   @if (showForm()) {
     <form class="trip-form" (ngSubmit)="submitForm()">
-      <h3 class="voyages__modal-title">{{ editingTripId() ? 'Modifier le voyage' : 'Nouveau voyage' }}</h3>
+      <h3 class="voyages__modal-title">
+        {{ editingTripId() ? 'Modifier le voyage' : 'Nouveau voyage' }}
+      </h3>
       <label class="trip-form__field">
         <span>Nom</span>
         <input type="text" name="name" [(ngModel)]="form.name" />
@@ -52,7 +54,9 @@
       }
 
       <div class="trip-form__actions">
-        <button type="submit" class="btn btn--primary">{{ editingTripId() ? 'Enregistrer' : 'Créer' }}</button>
+        <button type="submit" class="btn btn--primary">
+          {{ editingTripId() ? 'Enregistrer' : 'Créer' }}
+        </button>
         <button type="button" class="btn btn--ghost" (click)="cancelForm()">Annuler</button>
       </div>
     </form>
@@ -147,7 +151,9 @@
   @if (showStepForm()) {
     <div class="voyages__modal-backdrop">
       <form class="trip-form voyages__modal" (ngSubmit)="submitStepForm()">
-        <h3 class="voyages__modal-title">{{ editingStepId() ? "Modifier l'étape" : 'Nouvelle étape' }}</h3>
+        <h3 class="voyages__modal-title">
+          {{ editingStepId() ? "Modifier l'étape" : 'Nouvelle étape' }}
+        </h3>
         <label class="trip-form__field">
           <span>Nom</span>
           <input type="text" name="stepName" [(ngModel)]="stepForm.name" />
@@ -162,7 +168,9 @@
         }
 
         <div class="trip-form__actions">
-          <button type="submit" class="btn btn--primary">{{ editingStepId() ? 'Enregistrer' : 'Ajouter' }}</button>
+          <button type="submit" class="btn btn--primary">
+            {{ editingStepId() ? 'Enregistrer' : 'Ajouter' }}
+          </button>
           <button type="button" class="btn btn--ghost" (click)="cancelStepForm()">Annuler</button>
         </div>
       </form>

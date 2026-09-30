@@ -9,7 +9,13 @@ describe('TripService', () => {
   let service: TripService;
   let httpMock: HttpTestingController;
 
-  const trip: Trip = { id: 't1', name: 'Japon', startDate: '2026-04-01', endDate: '2026-04-15', steps: [] };
+  const trip: Trip = {
+    id: 't1',
+    name: 'Japon',
+    startDate: '2026-04-01',
+    endDate: '2026-04-15',
+    steps: [],
+  };
   const step: Step = { id: 's1', name: 'Tokyo', note: null, lat: 35.6762, lng: 139.6503 };
 
   beforeEach(() => {
@@ -49,7 +55,11 @@ describe('TripService', () => {
   });
 
   it('updateTrip envoie un PUT vers /api/trips/:id et renvoie le voyage mis à jour', () => {
-    const request: TripRequest = { name: 'Japon (v2)', startDate: '2026-05-01', endDate: '2026-05-10' };
+    const request: TripRequest = {
+      name: 'Japon (v2)',
+      startDate: '2026-05-01',
+      endDate: '2026-05-10',
+    };
 
     service.updateTrip('t1', request).subscribe((result) => {
       expect(result).toEqual(trip);
@@ -69,7 +79,7 @@ describe('TripService', () => {
     req.flush(null);
   });
 
-  it('addStep envoie un POST vers /api/trips/:id/steps et renvoie l\'étape créée', () => {
+  it("addStep envoie un POST vers /api/trips/:id/steps et renvoie l'étape créée", () => {
     const request: StepRequest = { name: 'Tokyo', lat: 35.6762, lng: 139.6503 };
 
     service.addStep('t1', request).subscribe((result) => {
@@ -82,7 +92,7 @@ describe('TripService', () => {
     req.flush(step);
   });
 
-  it('updateStep envoie un PUT vers /api/trips/:tripId/steps/:stepId et renvoie l\'étape mise à jour', () => {
+  it("updateStep envoie un PUT vers /api/trips/:tripId/steps/:stepId et renvoie l'étape mise à jour", () => {
     const request: StepRequest = { name: 'Tokyo (v2)', lat: 35.6762, lng: 139.6503 };
 
     service.updateStep('t1', 's1', request).subscribe((result) => {

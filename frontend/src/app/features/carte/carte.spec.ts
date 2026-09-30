@@ -9,9 +9,8 @@ describe('Carte', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [Carte]
-    })
-    .compileComponents();
+      imports: [Carte],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(Carte);
     component = fixture.componentInstance;
@@ -41,7 +40,13 @@ describe('Carte', () => {
 
   it('binds a popup with the number, name and note to each marker', () => {
     component.steps = [
-      { id: 's1', name: 'Tour Eiffel', note: 'Vue magnifique au coucher du soleil', lat: 48.8584, lng: 2.2945 },
+      {
+        id: 's1',
+        name: 'Tour Eiffel',
+        note: 'Vue magnifique au coucher du soleil',
+        lat: 48.8584,
+        lng: 2.2945,
+      },
       { id: 's2', name: 'Louvre', note: null, lat: 48.8606, lng: 2.3376 },
     ];
     component.ngOnChanges({ steps: {} as never });

@@ -14,18 +14,25 @@ describe('Voyages', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Voyages],
-      providers: [provideHttpClient(), provideHttpClientTesting()]
-    })
-    .compileComponents();
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(Voyages);
     component = fixture.componentInstance;
     httpMock = TestBed.inject(HttpTestingController);
 
     fixture.detectChanges();
-    httpMock.expectOne('/api/trips').flush([
-      { id: 't1', name: 'Voyage Test', startDate: '2026-01-01', endDate: '2026-01-05', steps: [] },
-    ]);
+    httpMock
+      .expectOne('/api/trips')
+      .flush([
+        {
+          id: 't1',
+          name: 'Voyage Test',
+          startDate: '2026-01-01',
+          endDate: '2026-01-05',
+          steps: [],
+        },
+      ]);
     fixture.detectChanges();
   });
 
@@ -67,7 +74,9 @@ describe('Voyages', () => {
     req.flush([{ display_name: 'Lisbonne, Portugal', lat: '38.7223', lon: '-9.1393' }]);
     fixture.detectChanges();
 
-    const results = fixture.nativeElement.querySelectorAll('.voyages__search-results .voyages__item');
+    const results = fixture.nativeElement.querySelectorAll(
+      '.voyages__search-results .voyages__item',
+    );
     expect(results.length).toBe(1);
     expect(results[0].textContent).toContain('Lisbonne, Portugal');
   });
@@ -104,7 +113,7 @@ describe('Voyages', () => {
     expect(error.textContent).toContain('Aucun lieu trouvé.');
   });
 
-  it("affiche un message quand la recherche échoue", () => {
+  it('affiche un message quand la recherche échoue', () => {
     component.searchQuery = 'Lisbonne';
     component.searchPlace();
 
@@ -159,7 +168,13 @@ describe('Voyages', () => {
     // on protège ce comportement, sans juger s'il devrait être différent (hors périmètre de l'US).
     (component as any).trips.update((trips: any[]) => [
       ...trips,
-      { id: 't2', name: 'Deuxième voyage', startDate: '2026-02-01', endDate: '2026-02-05', steps: [] },
+      {
+        id: 't2',
+        name: 'Deuxième voyage',
+        startDate: '2026-02-01',
+        endDate: '2026-02-05',
+        steps: [],
+      },
     ]);
     fixture.detectChanges();
 
@@ -175,7 +190,9 @@ describe('Voyages', () => {
     expect(results.length).toBe(1);
 
     const tripButtons: HTMLButtonElement[] = Array.from(
-      fixture.nativeElement.querySelectorAll('.voyages__list:not(.voyages__search-results) .voyages__item'),
+      fixture.nativeElement.querySelectorAll(
+        '.voyages__list:not(.voyages__search-results) .voyages__item',
+      ),
     );
     expect(tripButtons.length).toBe(2);
     tripButtons[1].click();

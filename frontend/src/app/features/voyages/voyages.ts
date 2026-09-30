@@ -233,7 +233,9 @@ export class Voyages implements OnInit {
     this.tripService.addStep(tripId, request).subscribe({
       next: (step) => {
         this.trips.update((trips) =>
-          trips.map((trip) => (trip.id === tripId ? { ...trip, steps: [...trip.steps, step] } : trip)),
+          trips.map((trip) =>
+            trip.id === tripId ? { ...trip, steps: [...trip.steps, step] } : trip,
+          ),
         );
         this.cancelStepForm();
       },
@@ -258,7 +260,9 @@ export class Voyages implements OnInit {
       next: () => {
         this.trips.update((trips) =>
           trips.map((trip) =>
-            trip.id === tripId ? { ...trip, steps: trip.steps.filter((step) => step.id !== stepId) } : trip,
+            trip.id === tripId
+              ? { ...trip, steps: trip.steps.filter((step) => step.id !== stepId) }
+              : trip,
           ),
         );
       },
@@ -310,7 +314,9 @@ export class Voyages implements OnInit {
     this.tripService.addStep(tripId, request).subscribe({
       next: (step) => {
         this.trips.update((trips) =>
-          trips.map((trip) => (trip.id === tripId ? { ...trip, steps: [...trip.steps, step] } : trip)),
+          trips.map((trip) =>
+            trip.id === tripId ? { ...trip, steps: [...trip.steps, step] } : trip,
+          ),
         );
       },
       error: () => {
