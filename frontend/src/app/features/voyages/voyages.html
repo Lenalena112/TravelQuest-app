@@ -1,0 +1,44 @@
+<aside class="voyages__sidebar">
+  <div class="voyages__header">
+    <h2 class="voyages__title">Mes voyages</h2>
+    <button type="button" class="btn btn--primary" (click)="openForm()">Nouveau voyage</button>
+  </div>
+
+  @if (showForm()) {
+    <form class="trip-form" (ngSubmit)="submitForm()">
+      <label class="trip-form__field">
+        <span>Nom</span>
+        <input type="text" name="name" [(ngModel)]="form.name" />
+      </label>
+      <label class="trip-form__field">
+        <span>Date de début</span>
+        <input type="date" name="startDate" [(ngModel)]="form.startDate" />
+      </label>
+      <label class="trip-form__field">
+        <span>Date de fin</span>
+        <input type="date" name="endDate" [(ngModel)]="form.endDate" />
+      </label>
+
+      @if (errorMessage()) {
+        <p class="trip-form__error">{{ errorMessage() }}</p>
+      }
+
+      <div class="trip-form__actions">
+        <button type="submit" class="btn btn--primary">Créer</button>
+        <button type="button" class="btn btn--ghost" (click)="cancelForm()">Annuler</button>
+      </div>
+    </form>
+  }
+
+  @if (trips().length === 0) {
+    <p class="voyages__empty">Aucun voyage pour le moment.</p>
+  } @else {
+    <ul class="voyages__list">
+      @for (trip of trips(); track trip.id) {
+        <li class="voyages__item">{{ trip.name }}</li>
+      }
+    </ul>
+  }
+</aside>
+
+<app-carte></app-carte>

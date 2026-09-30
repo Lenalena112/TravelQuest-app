@@ -16,13 +16,18 @@ Application de préparation de voyages sous forme de carte interactive.
 TravelQuest/
 ├── frontend/                          Angular 20 (généré via `ng new`, assets statiques dans public/)
 │   └── src/app/
-│       ├── core/                      services singletons, guards, interceptors HTTP
+│       ├── core/
+│       │   ├── models/                interfaces des entités partagées (ex. Trip)
+│       │   ├── services/              services singletons (ex. TripService), guards, interceptors HTTP
 │       ├── shared/                    composants/pipes/directives réutilisables
 │       ├── layout/                    header, footer, structure générale
-│       └── features/                  un dossier par fonctionnalité métier (carte, voyages, itineraires)
+│       └── features/                  un dossier par fonctionnalité métier
+│           ├── voyages/               page principale : panneau latéral (liste/formulaire) + <app-carte>
+│           └── carte/                 composant carte Leaflet, réutilisé dans la page voyages
 ├── backend/                           Spring Boot (Maven)
 │   └── src/main/java/com/travelquest/
 │       ├── controller/  service/  repository/  model/  dto/  mapper/  config/  exception/
+├── docker-compose.yml                 MongoDB en local pour le développement
 └── docs/
     ├── SPECIFICATIONS.md              vision produit + feuille de route macro
     └── USER_STORIES.md                backlog détaillé, suivi étape par étape
@@ -33,7 +38,49 @@ TravelQuest/
 - **Backend** : un contrôleur ne contient pas de logique métier (déléguée au service) ; les documents Mongo (`model`) ne sont jamais exposés directement par l'API, on passe par des `dto` + `mapper`. Les erreurs métier sont gérées via `@RestControllerAdvice` (réponse `{ "message": "…" }`).
 - **Frontend** : un composant par dossier de feature, communication avec l'API via des services Angular dédiés (ex. `TripService`), pas d'appel HTTP direct depuis un composant.
 - **API** : préfixe `/api`, ressources au pluriel (`/api/trips`, `/api/trips/{id}/steps`).
+- **Appels HTTP en dev** : le frontend appelle des URLs relatives (`/api/trips`) ; `proxy.conf.json` (référencé dans `angular.json`) les redirige vers `http://localhost:8080`. Ne jamais coder l'URL absolue du backend dans un service Angular.
 - **Tests** : chaque règle métier non triviale (ex. validation de dates) a un test dédié. Un test d'intégration backend couvre au moins le chemin nominal de chaque contrôleur.
+
+## Charte graphique (design system)
+
+Identité **sobre et automnale** (terracotta, ocre, brun, vert olive, fond crème), pensée pour que l'information soit facile à repérer. Tous les tokens sont définis en variables CSS dans `frontend/src/styles.css` (`:root`).
+
+**Règle impérative : ne jamais coder une couleur, un espacement ou un rayon en dur dans un composant — toujours utiliser les variables ci-dessous (`var(--color-primary)`, etc.).**
+
+### Couleurs
+
+| Variable | Valeur | Usage |
+|---|---|---|
+| `--color-bg` | `#FAF6F0` | Fond général de l'application |
+| `--color-surface` | `#FFFFFF` | Cartes, panneaux, formulaires |
+| `--color-header-bg` | `#3B2A20` | Bandeau d'en-tête |
+| `--color-header-text` | `#FAF6F0` | Texte sur le bandeau |
+| `--color-text` | `#3B2A20` | Texte principal |
+| `--color-text-muted` | `#7A6A5D` | Texte secondaire / indications |
+| `--color-primary` | `#C1502D` | Actions principales (terracotta) |
+| `--color-primary-hover` | `#A6421F` | Survol des actions principales |
+| `--color-secondary` | `#D9A441` | Accents, mise en valeur (ocre) |
+| `--color-accent` | `#6B7F58` | Confirmations, succès (vert olive) |
+| `--color-danger` | `#B23A2E` | Suppression, erreurs |
+| `--color-border` | `#E4D9C9` | Bordures, séparateurs |
+
+### Typographie
+
+- Police : **Inter** (Google Fonts, chargée dans `index.html`), fallback `system-ui, sans-serif`
+- `--font-size-xl` (1.5rem) / `--font-weight-semibold` : titres de section
+- `--font-size-lg` (1.25rem) / `--font-weight-semibold` : titres de bandeau, titres de carte
+- `--font-size-base` (1rem) / `--font-weight-regular` : texte courant
+
+### Espacements & forme
+
+- Espacements : `--space-xs` (4px), `--space-sm` (8px), `--space-md` (16px), `--space-lg` (24px), `--space-xl` (32px)
+- Rayons : `--radius-sm` (4px) pour les petits éléments, `--radius-md` (8px) pour cartes/boutons/formulaires
+- Ombres : `--shadow-sm` (relief léger, ex. cartes de liste), `--shadow-md` (éléments flottants, ex. popups)
+
+### Éléments déjà en place
+
+- **Bandeau (`layout/header`)** : fond `--color-header-bg`, liseré `--color-secondary` en bas, icône + titre « TravelQuest ». Présent sur toutes les pages, à ne pas dupliquer.
+- **Panneau latéral (`features/voyages`)** : fond `--color-surface`, largeur fixe 320px, bordure droite `--color-border`. Contient le bouton « Nouveau voyage » (`.btn.btn--primary`), le formulaire de création (`.trip-form`) et la liste des voyages. Classes `.btn`/`.btn--primary`/`.btn--ghost` réutilisables pour tout nouveau bouton.
 
 ## Commandes utiles
 
@@ -47,12 +94,18 @@ mvn spring-boot:run  # démarrer l'API (port 8080)
 **Frontend** (depuis `frontend/`) :
 ```
 npm install                                   # installer les dépendances
-npx ng serve                                  # démarrer le serveur de dev (port 4200)
+npx ng serve                                  # démarrer le serveur de dev (port 4200, proxy /api vers le back inclus)
 npx ng build                                  # build de production
 npx ng test --watch=false --browsers=ChromeHeadless   # lancer les tests une fois
 ```
 
-**Prérequis locaux** : MongoDB doit tourner sur `localhost:27017` (voir `backend/src/main/resources/application.yml`).
+**Base de données** (depuis la racine) :
+```
+docker compose up -d     # démarrer MongoDB (localhost:27017, données persistées dans un volume Docker)
+docker compose down      # arrêter MongoDB
+```
+
+MongoDB doit tourner avant de démarrer le backend (voir `backend/src/main/resources/application.yml`).
 
 ## Méthode de travail
 

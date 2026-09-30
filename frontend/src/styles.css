@@ -1,1 +1,65 @@
-/* You can add global styles to this file, and also import other style files */
+/* Design tokens TravelQuest — voir CLAUDE.md, section "Charte graphique" */
+:root {
+  /* Couleurs */
+  --color-bg: #FAF6F0;
+  --color-surface: #FFFFFF;
+  --color-header-bg: #3B2A20;
+  --color-header-text: #FAF6F0;
+  --color-text: #3B2A20;
+  --color-text-muted: #7A6A5D;
+  --color-primary: #C1502D;
+  --color-primary-hover: #A6421F;
+  --color-secondary: #D9A441;
+  --color-accent: #6B7F58;
+  --color-danger: #B23A2E;
+  --color-border: #E4D9C9;
+
+  /* Typographie */
+  --font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.25rem;
+  --font-size-xl: 1.5rem;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  /* Espacements */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+
+  /* Forme */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --shadow-sm: 0 1px 3px rgba(59, 42, 32, 0.08);
+  --shadow-md: 0 4px 12px rgba(59, 42, 32, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+app-root {
+  display: block;
+  height: 100%;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-secondary);
+  outline-offset: 2px;
+}

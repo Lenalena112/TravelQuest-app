@@ -23,8 +23,8 @@ Le périmètre fonctionnel détaillé est défini dans le backlog de user storie
 - [x] Initialiser Git (dépôt local, `.gitignore`)
 - [x] Initialiser Maven (`pom.xml`, Java 21, Spring Boot, dépendances Web/MongoDB/Validation/Test)
 - [x] Initialiser le frontend Angular 20 (`ng new`, Leaflet installé)
-- [ ] Mettre en place MongoDB en local (Docker) si besoin d'un environnement reproductible
-- [ ] Configurer CORS entre le frontend (Angular dev server) et le backend
+- [x] Mettre en place MongoDB en local (Docker, `docker-compose.yml`)
+- [x] Configurer CORS entre le frontend (Angular dev server) et le backend (+ proxy `/api` en dev)
 
 ### Fonctionnel
 Le développement fonctionnel suit désormais le backlog détaillé dans [`USER_STORIES.md`](./USER_STORIES.md), traité user story par user story avec validation manuelle à chaque étape.

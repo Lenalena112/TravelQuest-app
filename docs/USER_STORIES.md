@@ -101,8 +101,8 @@ Critères d'acceptation :
 
 | US | Statut |
 |----|--------|
-| US-01 | ⏳ à faire |
-| US-02 | ⏳ à faire |
+| US-01 | ✅ fait |
+| US-02 | ✅ fait |
 | US-03 | ⏳ à faire |
 | US-04 | ⏳ à faire |
 | US-05 | ⏳ à faire |

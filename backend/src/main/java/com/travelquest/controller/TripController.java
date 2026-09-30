@@ -1,0 +1,29 @@
+package com.travelquest.controller;
+
+import com.travelquest.dto.TripRequest;
+import com.travelquest.dto.TripResponse;
+import com.travelquest.service.TripService;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/trips")
+public class TripController {
+
+    private final TripService tripService;
+
+    public TripController(TripService tripService) {
+        this.tripService = tripService;
+    }
+
+    @PostMapping
+    public ResponseEntity<TripResponse> createTrip(@Valid @RequestBody TripRequest request) {
+        TripResponse response = tripService.createTrip(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+}
