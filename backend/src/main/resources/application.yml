@@ -1,0 +1,9 @@
+spring:
+  application:
+    name: travelquest-backend
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/travelquest
+
+server:
+  port: 8080
