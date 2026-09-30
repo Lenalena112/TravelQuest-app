@@ -16,6 +16,15 @@ import { Step } from '../../core/models/trip.model';
 const EUROPE_CENTER: L.LatLngTuple = [50, 15];
 const INITIAL_ZOOM = 4;
 
+// Le bundler Angular casse la résolution des icônes par défaut de Leaflet (chemins relatifs) :
+// on les repointe explicitement vers les copies servies depuis public/leaflet.
+delete (L.Icon.Default.prototype as unknown as { _getIconUrl?: unknown })._getIconUrl;
+L.Icon.Default.mergeOptions({
+  iconRetinaUrl: 'leaflet/marker-icon-2x.png',
+  iconUrl: 'leaflet/marker-icon.png',
+  shadowUrl: 'leaflet/marker-shadow.png',
+});
+
 @Component({
   selector: 'app-carte',
   imports: [],
@@ -39,10 +48,7 @@ export class Carte implements AfterViewInit, OnChanges, OnDestroy {
       maxZoom: 19,
     }).addTo(this.map);
 
-    this.map.on('click', (event: L.LeafletMouseEvent) => {
-      console.log('[Carte] clic Leaflet détecté', event.latlng);
-      this.mapClick.emit(event.latlng);
-    });
+    this.map.on('click', (event: L.LeafletMouseEvent) => this.mapClick.emit(event.latlng));
 
     this.renderSteps();
   }
@@ -59,6 +65,26 @@ export class Carte implements AfterViewInit, OnChanges, OnDestroy {
 
   private renderSteps(): void {
     this.markers.forEach((marker) => marker.remove());
-    this.markers = this.steps.map((step) => L.marker([step.lat, step.lng]).addTo(this.map!));
+    this.markers = this.steps.map((step, index) => {
+      const marker = L.marker([step.lat, step.lng]).addTo(this.map!);
+      marker.bindPopup(this.buildPopupContent(step, index + 1));
+      return marker;
+    });
+  }
+
+  private buildPopupContent(step: Step, number: number): HTMLElement {
+    const container = document.createElement('div');
+
+    const title = document.createElement('strong');
+    title.textContent = `${number}. ${step.name}`;
+    container.appendChild(title);
+
+    if (step.note) {
+      const note = document.createElement('p');
+      note.textContent = step.note;
+      container.appendChild(note);
+    }
+
+    return container;
   }
 }

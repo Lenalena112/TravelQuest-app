@@ -122,17 +122,13 @@ export class Voyages implements OnInit {
   }
 
   onMapClick(latlng: LatLng): void {
-    console.log('[Voyages] onMapClick reçu, voyage sélectionné =', this.selectedTripId());
-
     if (!this.selectedTripId()) {
-      console.log('[Voyages] Aucun voyage sélectionné, clic ignoré.');
       return;
     }
 
     this.pendingStepLocation = latlng;
     this.stepErrorMessage.set(null);
     this.showStepForm.set(true);
-    console.log('[Voyages] showStepForm =', this.showStepForm());
   }
 
   cancelStepForm(): void {

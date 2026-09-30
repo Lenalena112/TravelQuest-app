@@ -63,3 +63,19 @@ app-root {
   outline: 2px solid var(--color-secondary);
   outline-offset: 2px;
 }
+
+/* Popups Leaflet (contenu injecté par carte.ts, hors encapsulation Angular) */
+.leaflet-popup-content-wrapper {
+  font-family: var(--font-family);
+  color: var(--color-text);
+  border-radius: var(--radius-md);
+}
+
+.leaflet-popup-content strong {
+  color: var(--color-text);
+}
+
+.leaflet-popup-content p {
+  margin: var(--space-xs) 0 0;
+  color: var(--color-text-muted);
+}

@@ -106,7 +106,7 @@ Critères d'acceptation :
 | US-03 | ✅ fait |
 | US-04 | ✅ fait |
 | US-05 | ✅ fait |
-| US-06 | ⏳ à faire |
+| US-06 | ✅ fait |
 | US-07 | ⏳ à faire |
 | US-08 | ⏳ à faire |
 | US-09 | ⏳ à faire |
