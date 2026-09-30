@@ -41,4 +41,11 @@ public class TripService {
                 .orElseThrow(() -> new TripNotFoundException(id));
         return tripMapper.toResponse(trip);
     }
+
+    public void deleteTrip(String id) {
+        if (!tripRepository.existsById(id)) {
+            throw new TripNotFoundException(id);
+        }
+        tripRepository.deleteById(id);
+    }
 }

@@ -16,4 +16,8 @@ export class TripService {
   getTrips(): Observable<Trip[]> {
     return this.http.get<Trip[]>(API_URL);
   }
+
+  deleteTrip(id: string): Observable<void> {
+    return this.http.delete<void>(`${API_URL}/${id}`);
+  }
 }

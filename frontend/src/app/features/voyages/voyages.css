@@ -42,9 +42,14 @@
   gap: var(--space-sm);
 }
 
+.voyages__item-row {
+  display: flex;
+  gap: var(--space-xs);
+}
+
 .voyages__item {
-  display: block;
-  width: 100%;
+  flex: 1;
+  min-width: 0;
   text-align: left;
   font-family: var(--font-family);
   font-size: var(--font-size-base);
@@ -65,6 +70,24 @@
   border-color: var(--color-primary);
   box-shadow: var(--shadow-sm);
   font-weight: var(--font-weight-medium);
+}
+
+.voyages__delete {
+  flex-shrink: 0;
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  color: var(--color-danger);
+  background: transparent;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-sm);
+  cursor: pointer;
+}
+
+.voyages__delete:hover {
+  background: var(--color-danger);
+  color: var(--color-header-text);
+  border-color: var(--color-danger);
 }
 
 .voyages__map-area {

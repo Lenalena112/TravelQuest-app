@@ -36,6 +36,27 @@ export class Voyages implements OnInit {
     this.selectedTripId.set(trip.id);
   }
 
+  deleteTrip(trip: Trip, event: Event): void {
+    event.stopPropagation();
+
+    const confirmed = window.confirm(`Supprimer le voyage « ${trip.name} » ?`);
+    if (!confirmed) {
+      return;
+    }
+
+    this.tripService.deleteTrip(trip.id).subscribe({
+      next: () => {
+        this.trips.update((trips) => trips.filter((t) => t.id !== trip.id));
+        if (this.selectedTripId() === trip.id) {
+          this.selectedTripId.set(null);
+        }
+      },
+      error: () => {
+        window.alert('Impossible de supprimer ce voyage. Réessayez plus tard.');
+      },
+    });
+  }
+
   openForm(): void {
     this.showForm.set(true);
     this.errorMessage.set(null);

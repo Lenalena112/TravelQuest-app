@@ -83,6 +83,7 @@ Identité **sobre et automnale** (terracotta, ocre, brun, vert olive, fond crèm
 - **Panneau latéral (`features/voyages`)** : fond `--color-surface`, largeur fixe 320px, bordure droite `--color-border`. Contient le bouton « Nouveau voyage » (`.btn.btn--primary`), le formulaire de création (`.trip-form`) et la liste des voyages. Classes `.btn`/`.btn--primary`/`.btn--ghost` réutilisables pour tout nouveau bouton.
 - **Sélection dans une liste** : classe `.voyages__item--selected` (bordure `--color-primary` + `--shadow-sm`) — réutiliser ce pattern pour toute future liste sélectionnable (ex. étapes).
 - **Message d'état vide au-dessus de la carte** : `.voyages__overlay`, carte flottante centrée (`pointer-events: none` pour ne pas bloquer l'interaction avec la carte en dessous) — réutilisable pour d'autres messages contextuels liés à la carte.
+- **Action destructive** : classe `.voyages__delete` (texte/bordure `--color-danger`, fond `--color-danger` au survol) — réutiliser pour tout bouton de suppression. Confirmation obligatoire (`window.confirm`) avant toute suppression.
 
 ## Commandes utiles
 

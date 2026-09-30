@@ -37,7 +37,7 @@
   } @else {
     <ul class="voyages__list">
       @for (trip of trips(); track trip.id) {
-        <li>
+        <li class="voyages__item-row">
           <button
             type="button"
             class="voyages__item"
@@ -45,6 +45,14 @@
             (click)="selectTrip(trip)"
           >
             {{ trip.name }}
+          </button>
+          <button
+            type="button"
+            class="voyages__delete"
+            aria-label="Supprimer le voyage {{ trip.name }}"
+            (click)="deleteTrip(trip, $event)"
+          >
+            Supprimer
           </button>
         </li>
       }
