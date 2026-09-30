@@ -4,6 +4,10 @@ import { catchError, tap, throwError } from 'rxjs';
 import { ServerStatusService } from './server-status.service';
 
 export const serverStatusInterceptor: HttpInterceptorFn = (req, next) => {
+  if (!req.url.startsWith('/api')) {
+    return next(req);
+  }
+
   const serverStatus = inject(ServerStatusService);
 
   return next(req).pipe(

@@ -101,6 +101,11 @@ Critères d'acceptation :
 - **Front** : un bouton « Modifier » réutilise le formulaire de création
 ---
 
+### US-12 · Rechercher un lieu
+**En tant que** voyageur, **je veux** taper le nom d'une ville **afin de** centrer la carte dessus.
+- Utiliser l'API gratuite Nominatim (OpenStreetMap) depuis le front
+- Un bouton « Ajouter comme étape » sur le résultat
+
 ## Suivi d'avancement
 
 | US | Statut |
@@ -116,3 +121,4 @@ Critères d'acceptation :
 | US-09 | ✅ fait |
 | US-10 | ✅ fait |
 | US-11 | ✅ fait |
+| US-12 | ✅ fait |

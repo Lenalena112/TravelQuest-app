@@ -4,6 +4,33 @@
     <button type="button" class="btn btn--primary" (click)="openForm()">Nouveau voyage</button>
   </div>
 
+  <form class="voyages__search" (ngSubmit)="searchPlace()">
+    <label class="trip-form__field">
+      <span>Rechercher un lieu</span>
+      <input type="text" name="searchQuery" placeholder="Ex. Lisbonne" [(ngModel)]="searchQuery" />
+    </label>
+    <button type="submit" class="btn btn--ghost">Rechercher</button>
+  </form>
+
+  @if (searchError()) {
+    <p class="trip-form__error">{{ searchError() }}</p>
+  }
+
+  @if (searchResults().length > 0) {
+    <ul class="voyages__list voyages__search-results">
+      @for (result of searchResults(); track result.displayName) {
+        <li class="voyages__item-row">
+          <button type="button" class="voyages__item" (click)="focusOnResult(result)">
+            {{ result.displayName }}
+          </button>
+          <button type="button" class="btn btn--ghost" (click)="addResultAsStep(result)">
+            Ajouter comme étape
+          </button>
+        </li>
+      }
+    </ul>
+  }
+
   @if (showForm()) {
     <form class="trip-form" (ngSubmit)="submitForm()">
       <h3 class="voyages__modal-title">{{ editingTripId() ? 'Modifier le voyage' : 'Nouveau voyage' }}</h3>
@@ -106,6 +133,7 @@
 <div class="voyages__map-area">
   <app-carte
     [steps]="selectedTripSteps()"
+    [focusLocation]="focusLocation()"
     (mapClick)="onMapClick($event)"
     (deleteStep)="deleteStep($event)"
   ></app-carte>

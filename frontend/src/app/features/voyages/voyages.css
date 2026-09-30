@@ -90,6 +90,16 @@
   border-color: var(--color-danger);
 }
 
+.voyages__search {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-sm);
+}
+
+.voyages__search .trip-form__field {
+  flex: 1;
+}
+
 .voyages__steps {
   display: flex;
   flex-direction: column;

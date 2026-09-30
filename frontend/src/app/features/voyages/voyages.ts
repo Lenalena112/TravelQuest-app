@@ -3,6 +3,8 @@ import { FormsModule } from '@angular/forms';
 import type { LatLng } from 'leaflet';
 import { Carte } from '../carte/carte';
 import { TripService } from '../../core/services/trip.service';
+import { PlaceSearchService } from '../../core/services/place-search.service';
+import { PlaceResult } from '../../core/models/place.model';
 import { Step, StepRequest, Trip, TripRequest } from '../../core/models/trip.model';
 
 @Component({
@@ -13,6 +15,7 @@ import { Step, StepRequest, Trip, TripRequest } from '../../core/models/trip.mod
 })
 export class Voyages implements OnInit {
   private readonly tripService = inject(TripService);
+  private readonly placeSearchService = inject(PlaceSearchService);
 
   protected readonly trips = signal<Trip[]>([]);
   protected readonly selectedTripId = signal<string | null>(null);
@@ -41,6 +44,11 @@ export class Voyages implements OnInit {
     name: '',
     note: '',
   };
+
+  searchQuery = '';
+  protected readonly searchResults = signal<PlaceResult[]>([]);
+  protected readonly searchError = signal<string | null>(null);
+  protected readonly focusLocation = signal<{ lat: number; lng: number } | null>(null);
 
   ngOnInit(): void {
     this.tripService.getTrips().subscribe({
@@ -256,6 +264,57 @@ export class Voyages implements OnInit {
       },
       error: () => {
         window.alert('Impossible de supprimer cette étape. Réessayez plus tard.');
+      },
+    });
+  }
+
+  searchPlace(): void {
+    const query = this.searchQuery.trim();
+    this.searchError.set(null);
+
+    if (!query) {
+      return;
+    }
+
+    this.placeSearchService.search(query).subscribe({
+      next: (results) => {
+        this.searchResults.set(results);
+        if (results.length === 0) {
+          this.searchError.set('Aucun lieu trouvé.');
+        }
+      },
+      error: () => {
+        this.searchResults.set([]);
+        this.searchError.set('Impossible de contacter le service de recherche.');
+      },
+    });
+  }
+
+  focusOnResult(result: PlaceResult): void {
+    this.focusLocation.set({ lat: result.lat, lng: result.lng });
+  }
+
+  addResultAsStep(result: PlaceResult): void {
+    const tripId = this.selectedTripId();
+    if (!tripId) {
+      window.alert('Sélectionnez un voyage avant d’ajouter une étape.');
+      return;
+    }
+
+    const request: StepRequest = {
+      name: result.displayName,
+      lat: result.lat,
+      lng: result.lng,
+    };
+
+    this.tripService.addStep(tripId, request).subscribe({
+      next: (step) => {
+        this.trips.update((trips) =>
+          trips.map((trip) => (trip.id === tripId ? { ...trip, steps: [...trip.steps, step] } : trip)),
+        );
+      },
+      error: () => {
+        window.alert('Impossible d’ajouter cette étape. Réessayez plus tard.');
       },
     });
   }

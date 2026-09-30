@@ -33,6 +33,7 @@ L.Icon.Default.mergeOptions({
 })
 export class Carte implements AfterViewInit, OnChanges, OnDestroy {
   @Input() steps: Step[] = [];
+  @Input() focusLocation: { lat: number; lng: number } | null = null;
   @Output() mapClick = new EventEmitter<L.LatLng>();
   @Output() deleteStep = new EventEmitter<string>();
 
@@ -58,6 +59,9 @@ export class Carte implements AfterViewInit, OnChanges, OnDestroy {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['steps'] && this.map) {
       this.renderSteps();
+    }
+    if (changes['focusLocation'] && this.map && this.focusLocation) {
+      this.map.setView([this.focusLocation.lat, this.focusLocation.lng], 13);
     }
   }
 

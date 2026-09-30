@@ -103,4 +103,52 @@ describe('Carte', () => {
     expect(deletedId).toBe('s1');
     expect(mapClickFired).toBeFalse();
   });
+
+  it('centers the map when focusLocation changes', () => {
+    component.focusLocation = { lat: 48.8566, lng: 2.3522 };
+    component.ngOnChanges({ focusLocation: {} as never });
+
+    const map = (component as unknown as { map: L.Map }).map;
+    const center = map.getCenter();
+    expect(center.lat).toBeCloseTo(48.8566, 3);
+    expect(center.lng).toBeCloseTo(2.3522, 3);
+  });
+
+  it('ne plante pas et ne recentre pas quand focusLocation repasse à null après avoir été défini', () => {
+    component.focusLocation = { lat: 48.8566, lng: 2.3522 };
+    component.ngOnChanges({ focusLocation: {} as never });
+
+    const map = (component as unknown as { map: L.Map }).map;
+    const centerBefore = map.getCenter();
+
+    component.focusLocation = null;
+    expect(() => component.ngOnChanges({ focusLocation: {} as never })).not.toThrow();
+
+    const centerAfter = map.getCenter();
+    expect(centerAfter.lat).toBeCloseTo(centerBefore.lat, 6);
+    expect(centerAfter.lng).toBeCloseTo(centerBefore.lng, 6);
+  });
+
+  it('le recentrage via focusLocation prend le dessus sur celui déclenché par steps lors du même cycle de détection de changement', () => {
+    // steps et focusLocation peuvent changer dans le même cycle Angular (ex. sélection d'un
+    // résultat de recherche alors que la carte affiche déjà les étapes du voyage) : les deux
+    // recentrages ne doivent pas se marcher dessus de façon imprévisible. Le composant traite
+    // 'steps' puis 'focusLocation' dans ngOnChanges, donc focusLocation doit l'emporter.
+    component.steps = [
+      { id: 's1', name: 'A', note: null, lat: 48.85, lng: 2.35 },
+      { id: 's2', name: 'B', note: null, lat: 45.75, lng: 4.85 },
+    ];
+    component.focusLocation = { lat: 41.9028, lng: 12.4964 }; // Rome, hors du tracé des étapes
+
+    component.ngOnChanges({ steps: {} as never, focusLocation: {} as never });
+
+    const map = (component as unknown as { map: L.Map }).map;
+    const center = map.getCenter();
+    expect(center.lat).toBeCloseTo(41.9028, 2);
+    expect(center.lng).toBeCloseTo(12.4964, 2);
+
+    // Les marqueurs et le tracé des étapes sont malgré tout bien redessinés.
+    const markers = (component as unknown as { markers: L.Marker[] }).markers;
+    expect(markers.length).toBe(2);
+  });
 });
