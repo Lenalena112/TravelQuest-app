@@ -1,18 +1,24 @@
 package com.travelquest.exception;
 
 import java.util.Map;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-// Version minimale couvrant les besoins de l'US-02 ; complétée à l'US-09 (gestion d'erreurs globale).
+// Version minimale couvrant les besoins des US-02/US-03 ; complétée à l'US-09 (gestion d'erreurs globale).
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(InvalidTripDatesException.class)
     public ResponseEntity<Map<String, String>> handleInvalidTripDates(InvalidTripDatesException ex) {
         return ResponseEntity.badRequest().body(Map.of("message", ex.getMessage()));
+    }
+
+    @ExceptionHandler(TripNotFoundException.class)
+    public ResponseEntity<Map<String, String>> handleTripNotFound(TripNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", ex.getMessage()));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)

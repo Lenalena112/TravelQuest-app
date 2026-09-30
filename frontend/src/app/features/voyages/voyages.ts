@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Carte } from '../carte/carte';
 import { TripService } from '../../core/services/trip.service';
@@ -10,18 +10,31 @@ import { Trip, TripRequest } from '../../core/models/trip.model';
   templateUrl: './voyages.html',
   styleUrl: './voyages.css',
 })
-export class Voyages {
+export class Voyages implements OnInit {
   private readonly tripService = inject(TripService);
 
   protected readonly trips = signal<Trip[]>([]);
+  protected readonly selectedTripId = signal<string | null>(null);
   protected readonly showForm = signal(false);
   protected readonly errorMessage = signal<string | null>(null);
+  protected readonly loadError = signal<string | null>(null);
 
   protected readonly form = {
     name: '',
     startDate: '',
     endDate: '',
   };
+
+  ngOnInit(): void {
+    this.tripService.getTrips().subscribe({
+      next: (trips) => this.trips.set(trips),
+      error: () => this.loadError.set('Impossible de charger les voyages.'),
+    });
+  }
+
+  selectTrip(trip: Trip): void {
+    this.selectedTripId.set(trip.id);
+  }
 
   openForm(): void {
     this.showForm.set(true);

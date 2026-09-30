@@ -12,4 +12,8 @@ export class TripService {
   createTrip(request: TripRequest): Observable<Trip> {
     return this.http.post<Trip>(API_URL, request);
   }
+
+  getTrips(): Observable<Trip[]> {
+    return this.http.get<Trip[]>(API_URL);
+  }
 }

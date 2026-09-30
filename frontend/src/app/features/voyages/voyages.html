@@ -30,15 +30,34 @@
     </form>
   }
 
-  @if (trips().length === 0) {
-    <p class="voyages__empty">Aucun voyage pour le moment.</p>
+  @if (loadError()) {
+    <p class="voyages__empty">{{ loadError() }}</p>
+  } @else if (trips().length === 0) {
+    <p class="voyages__empty">Aucun voyage pour le moment. Créez votre premier voyage.</p>
   } @else {
     <ul class="voyages__list">
       @for (trip of trips(); track trip.id) {
-        <li class="voyages__item">{{ trip.name }}</li>
+        <li>
+          <button
+            type="button"
+            class="voyages__item"
+            [class.voyages__item--selected]="trip.id === selectedTripId()"
+            (click)="selectTrip(trip)"
+          >
+            {{ trip.name }}
+          </button>
+        </li>
       }
     </ul>
   }
 </aside>
 
-<app-carte></app-carte>
+<div class="voyages__map-area">
+  <app-carte></app-carte>
+
+  @if (!loadError() && trips().length > 0 && !selectedTripId()) {
+    <div class="voyages__overlay">
+      <p>Sélectionnez un voyage dans la liste, ou créez-en un nouveau, pour commencer.</p>
+    </div>
+  }
+</div>

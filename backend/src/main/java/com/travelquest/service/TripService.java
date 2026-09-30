@@ -3,9 +3,11 @@ package com.travelquest.service;
 import com.travelquest.dto.TripRequest;
 import com.travelquest.dto.TripResponse;
 import com.travelquest.exception.InvalidTripDatesException;
+import com.travelquest.exception.TripNotFoundException;
 import com.travelquest.mapper.TripMapper;
 import com.travelquest.model.Trip;
 import com.travelquest.repository.TripRepository;
+import java.util.List;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -26,5 +28,17 @@ public class TripService {
 
         Trip savedTrip = tripRepository.save(tripMapper.toNewTrip(request));
         return tripMapper.toResponse(savedTrip);
+    }
+
+    public List<TripResponse> getAllTrips() {
+        return tripRepository.findAll().stream()
+                .map(tripMapper::toResponse)
+                .toList();
+    }
+
+    public TripResponse getTripById(String id) {
+        Trip trip = tripRepository.findById(id)
+                .orElseThrow(() -> new TripNotFoundException(id));
+        return tripMapper.toResponse(trip);
     }
 }
