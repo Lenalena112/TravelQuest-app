@@ -22,17 +22,15 @@ describe('Voyages', () => {
     httpMock = TestBed.inject(HttpTestingController);
 
     fixture.detectChanges();
-    httpMock
-      .expectOne('/api/trips')
-      .flush([
-        {
-          id: 't1',
-          name: 'Voyage Test',
-          startDate: '2026-01-01',
-          endDate: '2026-01-05',
-          steps: [],
-        },
-      ]);
+    httpMock.expectOne('/api/trips').flush([
+      {
+        id: 't1',
+        name: 'Voyage Test',
+        startDate: '2026-01-01',
+        endDate: '2026-01-05',
+        steps: [],
+      },
+    ]);
     fixture.detectChanges();
   });
 
