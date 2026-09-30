@@ -1,8 +1,9 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import type { LatLng } from 'leaflet';
 import { Carte } from '../carte/carte';
 import { TripService } from '../../core/services/trip.service';
-import { Trip, TripRequest } from '../../core/models/trip.model';
+import { StepRequest, Trip, TripRequest } from '../../core/models/trip.model';
 
 @Component({
   selector: 'app-voyages',
@@ -19,10 +20,24 @@ export class Voyages implements OnInit {
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly loadError = signal<string | null>(null);
 
+  protected readonly selectedTrip = computed(
+    () => this.trips().find((trip) => trip.id === this.selectedTripId()) ?? null,
+  );
+  protected readonly selectedTripSteps = computed(() => this.selectedTrip()?.steps ?? []);
+
+  protected readonly showStepForm = signal(false);
+  protected readonly stepErrorMessage = signal<string | null>(null);
+  private pendingStepLocation: LatLng | null = null;
+
   protected readonly form = {
     name: '',
     startDate: '',
     endDate: '',
+  };
+
+  protected readonly stepForm = {
+    name: '',
+    note: '',
   };
 
   ngOnInit(): void {
@@ -104,5 +119,60 @@ export class Voyages implements OnInit {
     this.form.name = '';
     this.form.startDate = '';
     this.form.endDate = '';
+  }
+
+  onMapClick(latlng: LatLng): void {
+    console.log('[Voyages] onMapClick reçu, voyage sélectionné =', this.selectedTripId());
+
+    if (!this.selectedTripId()) {
+      console.log('[Voyages] Aucun voyage sélectionné, clic ignoré.');
+      return;
+    }
+
+    this.pendingStepLocation = latlng;
+    this.stepErrorMessage.set(null);
+    this.showStepForm.set(true);
+    console.log('[Voyages] showStepForm =', this.showStepForm());
+  }
+
+  cancelStepForm(): void {
+    this.showStepForm.set(false);
+    this.pendingStepLocation = null;
+    this.stepErrorMessage.set(null);
+    this.stepForm.name = '';
+    this.stepForm.note = '';
+  }
+
+  submitStepForm(): void {
+    this.stepErrorMessage.set(null);
+
+    if (!this.stepForm.name.trim()) {
+      this.stepErrorMessage.set("Le nom de l'étape est obligatoire.");
+      return;
+    }
+
+    const tripId = this.selectedTripId();
+    if (!tripId || !this.pendingStepLocation) {
+      return;
+    }
+
+    const request: StepRequest = {
+      name: this.stepForm.name.trim(),
+      note: this.stepForm.note.trim() || undefined,
+      lat: this.pendingStepLocation.lat,
+      lng: this.pendingStepLocation.lng,
+    };
+
+    this.tripService.addStep(tripId, request).subscribe({
+      next: (step) => {
+        this.trips.update((trips) =>
+          trips.map((trip) => (trip.id === tripId ? { ...trip, steps: [...trip.steps, step] } : trip)),
+        );
+        this.cancelStepForm();
+      },
+      error: (err) => {
+        this.stepErrorMessage.set(err?.error?.message ?? 'Une erreur est survenue.');
+      },
+    });
   }
 }

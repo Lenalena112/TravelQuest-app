@@ -1,5 +1,7 @@
 package com.travelquest.controller;
 
+import com.travelquest.dto.StepRequest;
+import com.travelquest.dto.StepResponse;
 import com.travelquest.dto.TripRequest;
 import com.travelquest.dto.TripResponse;
 import com.travelquest.service.TripService;
@@ -45,5 +47,11 @@ public class TripController {
     public ResponseEntity<Void> deleteTrip(@PathVariable String id) {
         tripService.deleteTrip(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{tripId}/steps")
+    public ResponseEntity<StepResponse> addStep(@PathVariable String tripId, @Valid @RequestBody StepRequest request) {
+        StepResponse response = tripService.addStep(tripId, request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 }

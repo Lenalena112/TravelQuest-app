@@ -1,12 +1,16 @@
 package com.travelquest.service;
 
+import com.travelquest.dto.StepRequest;
+import com.travelquest.dto.StepResponse;
 import com.travelquest.dto.TripRequest;
 import com.travelquest.dto.TripResponse;
 import com.travelquest.exception.InvalidTripDatesException;
 import com.travelquest.exception.TripNotFoundException;
 import com.travelquest.mapper.TripMapper;
+import com.travelquest.model.Step;
 import com.travelquest.model.Trip;
 import com.travelquest.repository.TripRepository;
+import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
@@ -47,5 +51,18 @@ public class TripService {
             throw new TripNotFoundException(id);
         }
         tripRepository.deleteById(id);
+    }
+
+    public StepResponse addStep(String tripId, StepRequest request) {
+        Trip trip = tripRepository.findById(tripId)
+                .orElseThrow(() -> new TripNotFoundException(tripId));
+
+        Step newStep = tripMapper.toNewStep(request);
+        List<Step> updatedSteps = new ArrayList<>(trip.steps());
+        updatedSteps.add(newStep);
+
+        tripRepository.save(new Trip(trip.id(), trip.name(), trip.startDate(), trip.endDate(), updatedSteps));
+
+        return tripMapper.toResponse(newStep);
     }
 }

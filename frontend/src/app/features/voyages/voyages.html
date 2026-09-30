@@ -61,11 +61,36 @@
 </aside>
 
 <div class="voyages__map-area">
-  <app-carte></app-carte>
+  <app-carte [steps]="selectedTripSteps()" (mapClick)="onMapClick($event)"></app-carte>
 
   @if (!loadError() && trips().length > 0 && !selectedTripId()) {
     <div class="voyages__overlay">
       <p>Sélectionnez un voyage dans la liste, ou créez-en un nouveau, pour commencer.</p>
+    </div>
+  }
+
+  @if (showStepForm()) {
+    <div class="voyages__modal-backdrop">
+      <form class="trip-form voyages__modal" (ngSubmit)="submitStepForm()">
+        <h3 class="voyages__modal-title">Nouvelle étape</h3>
+        <label class="trip-form__field">
+          <span>Nom</span>
+          <input type="text" name="stepName" [(ngModel)]="stepForm.name" />
+        </label>
+        <label class="trip-form__field">
+          <span>Note (facultatif)</span>
+          <textarea name="stepNote" rows="3" [(ngModel)]="stepForm.note"></textarea>
+        </label>
+
+        @if (stepErrorMessage()) {
+          <p class="trip-form__error">{{ stepErrorMessage() }}</p>
+        }
+
+        <div class="trip-form__actions">
+          <button type="submit" class="btn btn--primary">Ajouter</button>
+          <button type="button" class="btn btn--ghost" (click)="cancelStepForm()">Annuler</button>
+        </div>
+      </form>
     </div>
   }
 </div>

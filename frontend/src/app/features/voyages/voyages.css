@@ -100,6 +100,7 @@
 .voyages__overlay {
   position: absolute;
   inset: 0;
+  z-index: 1000;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -162,13 +163,15 @@
   color: var(--color-text-muted);
 }
 
-.trip-form__field input {
+.trip-form__field input,
+.trip-form__field textarea {
   font-family: var(--font-family);
   font-size: var(--font-size-base);
   padding: var(--space-sm);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   color: var(--color-text);
+  resize: vertical;
 }
 
 .trip-form__error {
@@ -180,4 +183,29 @@
 .trip-form__actions {
   display: flex;
   gap: var(--space-sm);
+}
+
+.voyages__modal-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-xl);
+  background: rgba(59, 42, 32, 0.35);
+}
+
+.voyages__modal {
+  width: 100%;
+  max-width: 360px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+}
+
+.voyages__modal-title {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
 }

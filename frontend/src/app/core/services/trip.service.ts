@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Trip, TripRequest } from '../models/trip.model';
+import { Step, StepRequest, Trip, TripRequest } from '../models/trip.model';
 
 const API_URL = '/api/trips';
 
@@ -19,5 +19,9 @@ export class TripService {
 
   deleteTrip(id: string): Observable<void> {
     return this.http.delete<void>(`${API_URL}/${id}`);
+  }
+
+  addStep(tripId: string, request: StepRequest): Observable<Step> {
+    return this.http.post<Step>(`${API_URL}/${tripId}/steps`, request);
   }
 }

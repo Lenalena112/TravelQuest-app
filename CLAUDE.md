@@ -39,6 +39,8 @@ TravelQuest/
 - **Frontend** : un composant par dossier de feature, communication avec l'API via des services Angular dédiés (ex. `TripService`), pas d'appel HTTP direct depuis un composant.
 - **API** : préfixe `/api`, ressources au pluriel (`/api/trips`, `/api/trips/{id}/steps`).
 - **Appels HTTP en dev** : le frontend appelle des URLs relatives (`/api/trips`) ; `proxy.conf.json` (référencé dans `angular.json`) les redirige vers `http://localhost:8080`. Ne jamais coder l'URL absolue du backend dans un service Angular.
+- **Étapes embarquées** : les `Step` d'un voyage sont stockées comme sous-document dans `Trip.steps` (pas de collection Mongo séparée). `TripResponse` renvoie toujours la liste complète des étapes. Toute modification des étapes passe par `TripService` qui relit puis resauvegarde le `Trip` entier.
+- **Composant `Carte`** : purement présentationnel, piloté par `@Input() steps` (marqueurs à afficher) et `@Output() mapClick` (coordonnées du clic). Il ne connaît pas la notion de "voyage sélectionné" — c'est `Voyages` qui porte cet état et le lui transmet.
 - **Tests** : chaque règle métier non triviale (ex. validation de dates) a un test dédié. Un test d'intégration backend couvre au moins le chemin nominal de chaque contrôleur.
 
 ## Charte graphique (design system)
@@ -84,6 +86,7 @@ Identité **sobre et automnale** (terracotta, ocre, brun, vert olive, fond crèm
 - **Sélection dans une liste** : classe `.voyages__item--selected` (bordure `--color-primary` + `--shadow-sm`) — réutiliser ce pattern pour toute future liste sélectionnable (ex. étapes).
 - **Message d'état vide au-dessus de la carte** : `.voyages__overlay`, carte flottante centrée (`pointer-events: none` pour ne pas bloquer l'interaction avec la carte en dessous) — réutilisable pour d'autres messages contextuels liés à la carte.
 - **Action destructive** : classe `.voyages__delete` (texte/bordure `--color-danger`, fond `--color-danger` au survol) — réutiliser pour tout bouton de suppression. Confirmation obligatoire (`window.confirm`) avant toute suppression.
+- **Modale par-dessus la carte** : `.voyages__modal-backdrop` (fond brun semi-transparent, `pointer-events` actif contrairement à l'overlay informatif) + `.voyages__modal` (carte `--color-surface`, `--shadow-md`) — réutiliser ce pattern pour toute saisie déclenchée depuis la carte (ex. formulaire de nouvelle étape).
 
 ## Commandes utiles
 
